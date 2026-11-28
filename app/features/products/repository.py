@@ -25,7 +25,6 @@ class ProductDatabase:
                 raise ProductAlreadyExistsError
 
             session.add(product_model)
-            await session.commit()
             await session.refresh(product_model)
 
             return product_model

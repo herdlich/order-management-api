@@ -36,6 +36,8 @@ class ProductService:
 
         if not created_product:
             raise UnknownProductCreateError
+        
+        await self.session.commit()
 
         return created_product
 
