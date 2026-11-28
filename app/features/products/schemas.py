@@ -5,7 +5,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class SchemaBase(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        extra="forbid",
+    )
 
 
 class ProductCreate(BaseModel):
@@ -13,9 +16,9 @@ class ProductCreate(BaseModel):
     product_cost: Decimal = Field(gt=0, description="The cost must be greater than zero")
 
 
-class ProductUpdate(BaseModel):
+class ProductUpdate(SchemaBase):
     product_name: str | None = Field(default=None, min_length=3)
-    product_cost: Decimal | None = Field(gt=0)
+    product_cost: Decimal | None = Field(gt=0, default=None)
     quantity: int | None = Field(default=None, ge=0)
 
 
