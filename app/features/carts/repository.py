@@ -1,7 +1,9 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from decimal import Decimal
 
 from app.features.carts.models import Cart
+from app.exceptions.base import CartNotFoundError
 
 
 class CartDatabase:

@@ -2,7 +2,7 @@ from app.enums import OrderStatus, ProductStatus
 from app.exceptions.base import (
     CartIsEmptyError,
     InvalidOrderStatusTransitionError,
-    OrderAlreadyCancelledError,
+    ThisOrderCannotBeCanceledError,
     OrderCantBeCancelledError,
     OrderNotFoundError,
     PermissibleQuantityExceededError,
@@ -33,8 +33,9 @@ class OrderService:
             if user_cart is None:
                 raise CartIsEmptyError
 
-            cart_items_with_products = await self.product_repository.get_products_by_cart_id(self.session,
-                                                                                         user_cart.cart_id)
+            cart_items_with_products = await self.product_repository.get_cart_items_and_products_by_cart_id(
+                self.session,
+                user_cart.cart_id)
 
             total_amount = sum(
                 product.product_cost * item.quantity
@@ -81,6 +82,8 @@ class OrderService:
 
             await self.cart_item_repository.clear_cart_items_by_cart_id(self.session, user_cart.cart_id)
 
+            user_cart.total_cost -= total_amount
+
             await self.session.commit()
 
             await self.session.refresh(order)
@@ -116,8 +119,12 @@ class OrderService:
             if order is None:
                 raise OrderNotFoundError
 
-            if order.status == OrderStatus.CANCELLED:
-                raise OrderAlreadyCancelledError
+            if (
+                    order.status == OrderStatus.CANCELLED
+                    or order.status == OrderStatus.COMPLETED
+                    or order.status == OrderStatus.PAYED
+            ):
+                raise ThisOrderCannotBeCanceledError
 
             if order.status == OrderStatus.COMPLETED:
                 raise OrderCantBeCancelledError

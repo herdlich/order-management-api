@@ -5,6 +5,7 @@ from app.exceptions.base import (
     CartItemNotFoundError,
     PermissibleQuantityExceededError,
     ProductNotFoundError,
+    CartNotFoundError,
 )
 from app.features.cart_items.models import CartItem
 from app.features.cart_items.repository import CartItemDatabase
@@ -54,6 +55,10 @@ class CartItemService:
 
             created_cart_item = await self.cart_item_repository.add_or_increment(self.session, cart_item_model_to_db)
 
+            total_cost = product.product_cost * cart_item_model.quantity
+
+            cart.total_cost += total_cost
+
             self.session.add(created_cart_item)
 
             await self.session.commit()
@@ -68,7 +73,21 @@ class CartItemService:
             raise
 
     async def delete_cart_item(self, user_id, cart_item_id):
-        await self.cart_item_repository.delete_cart_item_by_its_id(self.session, user_id, cart_item_id)
+        cart = await self.cart_repository.get_cart_by_user_id(self.session, user_id)
+
+        if cart is None:
+            raise CartNotFoundError
+
+        cart_item = await self.cart_item_repository.get_cart_item_with_its_product(self.session, cart_item_id)
+
+        if cart_item is None or cart_item.cart_id != cart.cart_id:
+            raise CartItemNotFoundError
+
+        total_cost = cart_item.product.product_cost * cart_item.quantity
+
+        cart.total_cost -= total_cost
+
+        await self.session.delete(cart_item)
 
         await self.session.commit()
 

@@ -1,7 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.features.cart_items.repository import CartItemDatabase
+from app.features.carts.models import Cart
 from app.features.carts.repository import CartDatabase
+from app.exceptions.base import CartNotFoundError
 
 
 class CartService:
@@ -17,3 +19,11 @@ class CartService:
         cart = await self.cart_repository.get_cart_by_user_id(self.session, user_id)
         cart_items = await self.cart_item_repository.list_cart_items(self.session, cart_id=cart.cart_id)
         return cart_items
+
+    async def get_my_cart(self, user_id: int) -> Cart:
+        cart = await self.cart_repository.get_cart_by_user_id(self.session, user_id)
+
+        if not cart:
+            raise CartNotFoundError
+
+        return cart

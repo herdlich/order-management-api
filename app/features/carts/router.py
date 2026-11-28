@@ -7,12 +7,13 @@ from app.api.dependencies import (
     get_cart_item_service,
     get_cart_service,
 )
-from app.exceptions.base import CartItemNotFoundError, PermissibleQuantityExceededError
+from app.exceptions.base import CartItemNotFoundError, PermissibleQuantityExceededError, CartNotFoundError
 from app.features.cart_items.schemas import (
     CartItemCreate,
     CartItemResponse,
     CartItemUpdate,
 )
+from app.features.carts.schemas import CartResponse
 from app.features.cart_items.services import CartItemService
 from app.features.carts.services import CartService
 
@@ -41,6 +42,21 @@ async def get_all_cart_items_endpoint(
         current_user: CurrentUser,
 ):
     return await cart_service.get_all_cart_items(current_user.user_id)
+
+
+@router.get("/my/cart", response_model=CartResponse, summary="Get My Cart")
+async def get_my_cart_endpoint(
+        service: Annotated[CartService, Depends(get_cart_service)],
+        current_user: CurrentUser,
+):
+    try:
+        return await service.get_my_cart(current_user.user_id)
+
+    except CartNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Your cart was not found",
+        )
 
 
 @router.delete("/{cart_item_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete My Cart Item")

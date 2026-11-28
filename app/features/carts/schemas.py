@@ -14,4 +14,5 @@ class CartCreate(BaseModel):
 class CartResponse(SchemaBase):
     cart_id: int
     user_id: int
+    total_cost: int
     created_at: datetime

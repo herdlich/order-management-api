@@ -35,7 +35,7 @@ class ProductDatabase:
             raise e
 
     @staticmethod
-    async def get_products_by_cart_id(session: AsyncSession, cart_id: int):
+    async def get_cart_items_and_products_by_cart_id(session: AsyncSession, cart_id: int):
         stmt = (
             select(CartItem, Product)
             .join(Product, CartItem.product_id == Product.product_id)

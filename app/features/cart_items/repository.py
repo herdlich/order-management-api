@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.exceptions.base import CartItemNotFoundError
 from app.features.cart_items.models import CartItem
@@ -99,6 +100,18 @@ class CartItemDatabase:
             CartItem.cart_id == cart_id,
             CartItem.product_id == product_id,
         )
+        result = await session.scalar(stmt)
+
+        return result
+
+    @staticmethod
+    async def get_cart_item_with_its_product(session: AsyncSession, cart_item_id: int) -> CartItem | None:
+        stmt = (
+            select(CartItem)
+            .where(CartItem.cart_item_id == cart_item_id)
+            .options(joinedload(CartItem.product))
+        )
+
         result = await session.scalar(stmt)
 
         return result

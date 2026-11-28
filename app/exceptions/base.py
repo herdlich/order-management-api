@@ -11,6 +11,10 @@ class CartItemNotFoundError(NotFoundError):
     pass
 
 
+class CartNotFoundError(Exception):
+    pass
+
+
 class ProductNotFoundError(NotFoundError):
     pass
 
@@ -72,7 +76,7 @@ class PageSizeMustBeGreaterThanZeroError(Exception):
     pass
 
 
-class OrderAlreadyCancelledError(Exception):
+class ThisOrderCannotBeCanceledError(Exception):
     pass
 
 
