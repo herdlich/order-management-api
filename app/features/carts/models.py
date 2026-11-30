@@ -1,8 +1,8 @@
 from datetime import datetime
-
-from sqlalchemy import DateTime, ForeignKey, func, CheckConstraint
-from sqlalchemy.orm import Mapped, mapped_column
 from decimal import Decimal
+
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, func
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 

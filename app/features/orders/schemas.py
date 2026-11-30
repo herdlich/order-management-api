@@ -3,8 +3,6 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
 
-from app.features.orders.models import OrderItem
-
 
 class SchemaBase(BaseModel):
     model_config = ConfigDict(from_attributes=True)

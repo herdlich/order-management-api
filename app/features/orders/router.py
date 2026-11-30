@@ -6,11 +6,11 @@ from app.api.dependencies import CurrentUser, get_order_service
 from app.exceptions.base import (
     CartIsEmptyError,
     InvalidOrderStatusTransitionError,
-    ThisOrderCannotBeCanceledError,
     OrderCantBeCancelledError,
     OrderNotFoundError,
     PermissibleQuantityExceededError,
     ProductNotFoundError,
+    ThisOrderCannotBeCanceledError,
 )
 from app.features.orders.schemas import OrderResponse
 from app.features.orders.services import OrderService
@@ -101,7 +101,7 @@ async def cancel_order_endpoint(
     except ThisOrderCannotBeCanceledError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"You cannot cancel this order",
+            detail="You cannot cancel this order",
         )
 
     except OrderCantBeCancelledError:

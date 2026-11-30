@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
-from app.exceptions.base import NotFoundError, AlreadyExistsError
+from app.exceptions.base import AlreadyExistsError, NotFoundError
 
 
 async def not_found_handler(

@@ -1,9 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.exceptions.base import CartNotFoundError
 from app.features.cart_items.repository import CartItemDatabase
 from app.features.carts.models import Cart
 from app.features.carts.repository import CartDatabase
-from app.exceptions.base import CartNotFoundError
 
 
 class CartService:

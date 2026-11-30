@@ -3,9 +3,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.enums import ProductStatus
 from app.exceptions.base import (
     CartItemNotFoundError,
+    CartNotFoundError,
     PermissibleQuantityExceededError,
     ProductNotFoundError,
-    CartNotFoundError,
 )
 from app.features.cart_items.models import CartItem
 from app.features.cart_items.repository import CartItemDatabase
