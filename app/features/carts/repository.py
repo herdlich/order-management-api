@@ -1,9 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from decimal import Decimal
 
 from app.features.carts.models import Cart
-from app.exceptions.base import CartNotFoundError
 
 
 class CartDatabase:
@@ -18,7 +16,11 @@ class CartDatabase:
 
     @staticmethod
     async def get_cart_by_user_id(session: AsyncSession, user_id: int):
-        statement = select(Cart).where(Cart.user_id == user_id)
+        statement = (
+            select(Cart)
+            .where(Cart.user_id == user_id)
+            .with_for_update()
+        )
         cart = await session.scalar(statement)
 
         return cart

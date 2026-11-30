@@ -40,6 +40,7 @@ class ProductDatabase:
             select(CartItem, Product)
             .join(Product, CartItem.product_id == Product.product_id)
             .where(CartItem.cart_id == cart_id)
+            .with_for_update(of=Product)
         )
 
         products = await session.execute(stmt)
