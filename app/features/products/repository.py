@@ -81,7 +81,11 @@ class ProductDatabase:
 
     @staticmethod
     async def get_product_by_id(session: AsyncSession, product_id: int) -> Product:
-        result = await session.get(Product, product_id)
+        result = await session.get(
+            Product,
+            product_id,
+            with_for_update=True,
+        )
 
         if result is None:
             raise ProductNotFoundError
