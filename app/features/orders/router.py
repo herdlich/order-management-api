@@ -5,7 +5,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.dependencies import CurrentUser, get_order_service
 from app.exceptions.base import (
     CartIsEmptyError,
-    OrderCantBeCancelledError,
     OrderNotFoundError,
     PermissibleQuantityExceededError,
     ProductNotFoundError,
@@ -113,7 +112,7 @@ async def pay_order_endpoint(
     try:
         return await service.pay_order(current_user.user_id, order_id)
 
-    except InvalidOrderStatusTransitionError:
+    except InvalidStatusTransitionError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Invalid order state transition",

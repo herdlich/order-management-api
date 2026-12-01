@@ -1,12 +1,9 @@
 from app.enums import OrderStatus, ProductStatus
 from app.exceptions.base import (
     CartIsEmptyError,
-    InvalidStatusTransitionError,
-    OrderCantBeCancelledError,
     OrderNotFoundError,
     PermissibleQuantityExceededError,
     ProductNotFoundError,
-    ThisOrderCannotBeCanceledError,
 )
 from app.features.cart_items.repository import CartItemDatabase
 from app.features.carts.repository import CartDatabase
@@ -164,8 +161,7 @@ class OrderService:
         if order is None:
             raise OrderNotFoundError
 
-        if order.status != OrderStatus.PENDING:
-            raise InvalidOrderStatusTransitionError
+        validate_status_transition(order.status, OrderStatus.PAID, ALLOWED_TRANSITIONS)
 
         order.status = OrderStatus.PAID
 
