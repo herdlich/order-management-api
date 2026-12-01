@@ -76,14 +76,6 @@ class PageSizeMustBeGreaterThanZeroError(Exception):
     pass
 
 
-class ThisOrderCannotBeCanceledError(Exception):
-    pass
-
-
-class OrderCantBeCancelledError(Exception):
-    pass
-
-
 class PermissibleQuantityExceededError(Exception):
     pass
 
