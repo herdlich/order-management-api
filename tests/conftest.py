@@ -3,7 +3,7 @@ import os
 import pytest
 from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-
+from app.features.users.models import User
 from app.db.base import Base
 
 load_dotenv(".env")
@@ -43,3 +43,33 @@ async def db_session(test_engine, prepare_db):
 
     async with SessionFactory() as session:
         yield session
+
+
+@pytest.fixture
+async def test_admin(db_session):
+    admin = User(
+        username="test_admin",
+        email="test_admin@test.py",
+        password_hash="$argon2hashedpassword",
+        role="admin",
+    )
+
+    db_session.add(admin)
+    await db_session.flush()
+
+    return admin
+
+
+@pytest.fixture
+async def test_user(db_session):
+    user = User(
+        username="test_user",
+        email="test_user@test.py",
+        password_hash="$argon2hashedpassword",
+        role="user",
+    )
+    
+    db_session.add(user)
+    await db_session.flush()
+
+    return user
