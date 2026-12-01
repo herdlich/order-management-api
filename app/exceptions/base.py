@@ -88,5 +88,5 @@ class PermissibleQuantityExceededError(Exception):
     pass
 
 
-class InvalidOrderStatusTransitionError(Exception):
+class InvalidStatusTransitionError(Exception):
     pass

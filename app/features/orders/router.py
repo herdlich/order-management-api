@@ -5,12 +5,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.dependencies import CurrentUser, get_order_service
 from app.exceptions.base import (
     CartIsEmptyError,
-    InvalidOrderStatusTransitionError,
     OrderCantBeCancelledError,
     OrderNotFoundError,
     PermissibleQuantityExceededError,
     ProductNotFoundError,
-    ThisOrderCannotBeCanceledError,
+    InvalidStatusTransitionError,
 )
 from app.features.orders.schemas import OrderResponse
 from app.features.orders.services import OrderService
@@ -98,16 +97,10 @@ async def cancel_order_endpoint(
             detail=f"Order with id {order_id} not found",
         )
 
-    except ThisOrderCannotBeCanceledError:
+    except InvalidStatusTransitionError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="You cannot cancel this order",
-        )
-
-    except OrderCantBeCancelledError:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Order with id {order_id} cant be cancelled",
+            detail="Invalid order state transition",
         )
 
 

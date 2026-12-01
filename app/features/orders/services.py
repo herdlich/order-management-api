@@ -1,7 +1,7 @@
 from app.enums import OrderStatus, ProductStatus
 from app.exceptions.base import (
     CartIsEmptyError,
-    InvalidOrderStatusTransitionError,
+    InvalidStatusTransitionError,
     OrderCantBeCancelledError,
     OrderNotFoundError,
     PermissibleQuantityExceededError,
@@ -13,6 +13,7 @@ from app.features.carts.repository import CartDatabase
 from app.features.orders.models import Order, OrderItem
 from app.features.orders.repository import OrderDatabase
 from app.features.products.repository import ProductDatabase
+from app.enums import validate_status_transition
 
 
 ALLOWED_TRANSITIONS = {
@@ -20,7 +21,11 @@ ALLOWED_TRANSITIONS = {
         OrderStatus.PAID,
         OrderStatus.CANCELLED,
     },
-    
+    OrderStatus.PAID: {
+        OrderStatus.COMPLETED,
+    },
+    OrderStatus.COMPLETED: set(),
+    OrderStatus.CANCELLED: set(),
 }
 
 
@@ -128,15 +133,7 @@ class OrderService:
             if order is None:
                 raise OrderNotFoundError
 
-            if (
-                    order.status == OrderStatus.CANCELLED
-                    or order.status == OrderStatus.COMPLETED
-                    or order.status == OrderStatus.PAID
-            ):
-                raise ThisOrderCannotBeCanceledError
-
-            if order.status == OrderStatus.COMPLETED:
-                raise OrderCantBeCancelledError
+            validate_status_transition(order.status, OrderStatus.CANCELLED, ALLOWED_TRANSITIONS)
 
             order.status = OrderStatus.CANCELLED
 
