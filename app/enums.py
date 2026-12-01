@@ -9,6 +9,6 @@ class ProductStatus(str, Enum):
 
 class OrderStatus(str, Enum):
     PENDING = "pending"
-    PAYED = "payed"
+    PAID = "paid"
     CANCELLED = "cancelled"
     COMPLETED = "completed"

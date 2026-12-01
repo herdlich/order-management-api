@@ -15,6 +15,15 @@ from app.features.orders.repository import OrderDatabase
 from app.features.products.repository import ProductDatabase
 
 
+ALLOWED_TRANSITIONS = {
+    OrderStatus.PENDING: {
+        OrderStatus.PAID,
+        OrderStatus.CANCELLED,
+    },
+    
+}
+
+
 class OrderService:
     def __init__(self, session, order_repository: OrderDatabase, cart_repository: CartDatabase,
                  cart_item_repository: CartItemDatabase,
@@ -122,7 +131,7 @@ class OrderService:
             if (
                     order.status == OrderStatus.CANCELLED
                     or order.status == OrderStatus.COMPLETED
-                    or order.status == OrderStatus.PAYED
+                    or order.status == OrderStatus.PAID
             ):
                 raise ThisOrderCannotBeCanceledError
 
@@ -161,7 +170,7 @@ class OrderService:
         if order.status != OrderStatus.PENDING:
             raise InvalidOrderStatusTransitionError
 
-        order.status = OrderStatus.PAYED
+        order.status = OrderStatus.PAID
 
         await self.session.commit()
         await self.session.refresh(order)

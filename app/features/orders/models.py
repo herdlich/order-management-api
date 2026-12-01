@@ -38,7 +38,7 @@ class Order(Base):
             name="ck_orders_total_amount",
         ),
         CheckConstraint(
-            "status IN ('PENDING', 'PAYED', 'CANCELLED', 'COMPLETED')",
+            "status IN ('PENDING', 'PAID', 'CANCELLED', 'COMPLETED')",
             name="check_valid_order_status",
         )
     )
