@@ -1,4 +1,4 @@
-from app.enums import OrderStatus, ProductStatus
+from app.enums import OrderStatus, ProductStatus, validate_status_transition
 from app.exceptions.base import (
     CartIsEmptyError,
     OrderNotFoundError,
@@ -10,8 +10,6 @@ from app.features.carts.repository import CartDatabase
 from app.features.orders.models import Order, OrderItem
 from app.features.orders.repository import OrderDatabase
 from app.features.products.repository import ProductDatabase
-from app.enums import validate_status_transition
-
 
 ALLOWED_TRANSITIONS = {
     OrderStatus.PENDING: {

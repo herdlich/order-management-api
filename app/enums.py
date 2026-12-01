@@ -1,5 +1,7 @@
 from enum import Enum
+
 from app.exceptions.base import InvalidStatusTransitionError
+
 
 def validate_status_transition(
     current_status,

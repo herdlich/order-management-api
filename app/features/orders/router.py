@@ -5,10 +5,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.dependencies import CurrentUser, get_order_service
 from app.exceptions.base import (
     CartIsEmptyError,
+    InvalidStatusTransitionError,
     OrderNotFoundError,
     PermissibleQuantityExceededError,
     ProductNotFoundError,
-    InvalidStatusTransitionError,
 )
 from app.features.orders.schemas import OrderResponse
 from app.features.orders.services import OrderService

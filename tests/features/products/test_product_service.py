@@ -1,15 +1,14 @@
 from decimal import Decimal
+
 import pytest
 
-from app.features.products.schemas import ProductCreate
-from app.features.products.repository import ProductDatabase
-from app.features.products.services import ProductService
-from app.features.users.models import User
-from app.features.users.repository import UserDatabase
 from app.enums import ProductStatus
-from app.features.products.schemas import ProductUpdate
-from app.exceptions.base import ProductNotFoundError, NoPermissionError
+from app.exceptions.base import ProductNotFoundError
 from app.features.products.models import Product
+from app.features.products.repository import ProductDatabase
+from app.features.products.schemas import ProductCreate, ProductUpdate
+from app.features.products.services import ProductService
+from app.features.users.repository import UserDatabase
 
 
 async def create_test_products(db_session, product_service, test_admin):

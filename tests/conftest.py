@@ -3,8 +3,9 @@ import os
 import pytest
 from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from app.features.users.models import User
+
 from app.db.base import Base
+from app.features.users.models import User
 
 load_dotenv(".env")
 

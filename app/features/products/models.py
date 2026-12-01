@@ -5,7 +5,7 @@ ROOT_PATH = Path(__file__).parent.resolve().parents[2]
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, func, Enum, text
+from sqlalchemy import CheckConstraint, DateTime, Enum, func, text
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from app.db.base import Base
