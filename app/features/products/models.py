@@ -5,7 +5,7 @@ ROOT_PATH = Path(__file__).parent.resolve().parents[2]
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, func
+from sqlalchemy import CheckConstraint, DateTime, func, Enum, text
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from app.db.base import Base
@@ -43,9 +43,10 @@ class Product(Base):
     quantity: Mapped[int] = mapped_column(nullable=False, default=0)
 
     status: Mapped[ProductStatus] = mapped_column(
+        Enum(ProductStatus, name="productstatus"),
         nullable=False,
         default=ProductStatus.OUT_OF_STOCK,
-        server_default=ProductStatus.OUT_OF_STOCK,
+        server_default=text("'OUT_OF_STOCK'"),
     )
 
     created_at: Mapped[datetime] = mapped_column(
