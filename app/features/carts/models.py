@@ -23,7 +23,7 @@ class Cart(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "total_cost > 0",
+            "total_cost >= 0",
             name="ck_carts_total_cost",
         ),
     )
