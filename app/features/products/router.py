@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 
 from app.api.dependencies import CurrentUser, get_product_service
 from app.exceptions.base import (
@@ -13,7 +13,7 @@ from app.exceptions.base import (
     ProductNotInArchiveError,
     UnknownProductCreateError,
 )
-from app.features.products.schemas import ProductCreate, ProductResponse, ProductUpdate
+from app.features.products.schemas import ProductCreate, ProductResponse, ProductUpdate, ProductFilters
 from app.features.products.services import ProductService
 
 router = APIRouter(prefix="/products", tags=["Products"])
@@ -46,11 +46,11 @@ async def create_product_endpoint(data: ProductCreate, service: Annotated[Produc
 
 @router.get("/page/{page_number}", response_model=list[ProductResponse], summary="Get All Products")
 async def get_all_products_on_the_page_endpoint(
-        page_number: int,
+        filters: Annotated[ProductFilters, Query()],
         service: Annotated[ProductService, Depends(get_product_service)],
 ):
     try:
-        return await service.list_products(page_number)
+        return await service.list_products(filters)
 
     except NonExistentPageError:
         raise HTTPException(

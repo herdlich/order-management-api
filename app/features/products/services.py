@@ -12,6 +12,7 @@ from app.features.products.models import Product
 from app.features.products.repository import ProductDatabase
 from app.features.products.schemas import ProductCreate, ProductUpdate
 from app.features.users.repository import UserDatabase
+from app.features.products.schemas import ProductFilters
 
 PAGE_SIZE = 10
 
@@ -41,11 +42,11 @@ class ProductService:
 
         return created_product
 
-    async def list_products(self, page_number: int) -> list[Product]:
+    async def list_products(self, filters: ProductFilters) -> list[Product]:
         products = await self.product_repository.list_products_from_database(
             self.session,
             page_size=PAGE_SIZE,
-            page_number=page_number,
+            filters=filters,
         )
 
         return products

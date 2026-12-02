@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -29,3 +30,11 @@ class ProductResponse(SchemaBase):
     quantity: int
     status: str
     created_at: datetime
+
+
+class ProductFilters(BaseModel):
+    search: str | None = Field(default=None, max_length=100)
+    min_price: Decimal | None = Field(default=None, gt=0)
+    max_price: Decimal | None = Field(default=None, gt=0)
+    page: int = Field(default=1, ge=1)
+    sort: Literal["id", "price_asc", "price_desc"] = "id"

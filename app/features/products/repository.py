@@ -1,6 +1,4 @@
-import math
-
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.enums import ProductStatus
@@ -12,6 +10,7 @@ from app.exceptions.base import (
 )
 from app.features.cart_items.models import CartItem
 from app.features.products.models import Product
+from app.features.products.schemas import ProductFilters
 
 
 class ProductDatabase:
@@ -48,36 +47,42 @@ class ProductDatabase:
         return products.all()
 
     @staticmethod
-    async def list_products_from_database(session: AsyncSession, *, page_size: int, page_number: int) -> list:
-        if page_number < 1:
+    async def list_products_from_database(session: AsyncSession, *, page_size: int, filters: ProductFilters) -> list:
+        if filters.page < 1:
             raise NonExistentPageError
 
         if page_size < 1:
             print("page_size must be greater than 0")  # temporary replacement for logs
             raise PageSizeMustBeGreaterThanZeroError
 
-        count_stmt = select(func.count(Product.product_id)).where(Product.status != ProductStatus.ARCHIVED)
-        total_count = await session.scalar(count_stmt) or 0
+        stmt = select(Product)
 
-        if total_count == 0 and page_number > 1:
-            raise NonExistentPageError
+        if filters.search is not None:
+            stmt = stmt.where(Product.product_name.ilike(f"%{filters.search}%"))
 
-        total_pages = math.ceil(total_count / page_size)
+        if filters.min_price is not None:
+            stmt = stmt.where(Product.product_cost >= filters.min_price, Product.status != ProductStatus.ARCHIVED)
 
-        if total_count > 0 and page_number > total_pages:
-            raise NonExistentPageError
+        if filters.max_price is not None:
+            stmt = stmt.where(Product.product_cost <= filters.max_price, Product.status != ProductStatus.ARCHIVED)
 
-        offset = (page_number - 1) * page_size
+        count = await session.scalar(select(Product).where(stmt.whereclause).count())
+
+        sorting = {
+            "id": Product.product_id.asc(),
+            "price_asc": Product.product_cost.asc(),
+            "price_desc": Product.product_cost.desc(),
+        }
+
         stmt = (
-            select(*Product.__table__.c)
-            .where(Product.status != ProductStatus.ARCHIVED)
-            .order_by(Product.product_id.asc())
-            .offset(offset)
+            stmt.order_by(sorting[filters.sort], Product.product_id)
             .limit(page_size)
+            .offset((filters.page - 1) * page_size)
         )
-        result = (await session.execute(stmt)).mappings().all()
 
-        return list(result)
+        result = await session.scalars(stmt)
+
+        return result
 
     @staticmethod
     async def get_product_by_id(session: AsyncSession, product_id: int) -> Product:
