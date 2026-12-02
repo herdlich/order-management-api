@@ -5,12 +5,12 @@ Asynchronous REST API for managing users, products, shopping carts, and orders i
 ## Features
 
 - **Authentication** — user registration and JWT-based authentication.
-- **Users** — automatic shopping cart creation on registration.
+- **Users** — user management, roles, and automatic cart creation.
 - **Products** — product creation, retrieval, updates, pagination, archiving, and restoration.
-- **Shopping carts** — adding, updating, and removing products with quantity and stock validation.
-- **Orders** — order creation from shopping carts, payment, cancellation, and order history.
-- **Inventory management** — automatic stock deduction when an order is created and stock restoration when it is cancelled.
-- **Access control** — role-based permissions for administrative product operations.
+- **Shopping carts** — adding, updating, and removing products with quantity validation.
+- **Orders** — order creation, payment status management, cancellation, and order history.
+- **Inventory management** — automatic stock deduction on order creation and stock restoration on cancellation.
+- **Access control** — role-based permissions for administrative operations.
 
 ## Tech Stack
 
@@ -28,26 +28,25 @@ Asynchronous REST API for managing users, products, shopping carts, and orders i
 
 ### Requirements
 
-- Python 3.14+ (for local development)
-- PostgreSQL 17+
-- Docker and Docker Compose (recommended)
+- Docker
+- Docker Compose v2
 
-### Run with Docker Compose
+### Installation
 
-1. Clone the repository:
+Clone the repository:
 
 ```bash
 git clone https://github.com/herdlich/order-management-api.git
 cd order-management-api
 ```
 
-2. Create the environment file:
+Create the environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-3. Configure the environment variables:
+Configure the environment variables in `.env`:
 
 ```env
 DATABASE_URL=postgresql+asyncpg://user:pass@db:5432/dbname
@@ -60,77 +59,68 @@ JWT_ALGORITHM=HS256
 POSTGRES_USER=user
 POSTGRES_PASSWORD=pass
 POSTGRES_DB=dbname
+POSTGRES_TEST_DB=test_dbname
 ```
 
-4. Build and start the application:
+Use a secure value for `JWT_SECRET_KEY`. Keep database credentials consistent across the environment variables.
+
+### Run with Docker Compose
+
+Build and start the application:
 
 ```bash
-docker compose up --build
+docker compose up --build -d api
 ```
 
-Docker Compose starts PostgreSQL and the API. Database migrations are applied automatically before the API starts.
+Docker Compose automatically starts the PostgreSQL dependency and applies Alembic migrations before launching the API.
 
-The API is available at:
-
-- API: http://localhost:8080
-- Swagger UI: http://localhost:8080/docs
-- OpenAPI schema: http://localhost:8080/openapi.json
-
-To stop the application:
+### Docker Commands
 
 ```bash
+# Check running containers
+docker compose ps
+
+# View all logs
+docker compose logs -f
+
+# View API logs
+docker compose logs -f api
+
+# View database logs
+docker compose logs -f db
+
+# Restart API
+docker compose restart api
+
+# Rebuild and restart the application
+docker compose up --build -d api
+
+# Stop all containers
 docker compose down
+
+# Stop containers and remove database volumes
+docker compose down -v
 ```
 
-### Local Development
+**Warning:** `docker compose down -v` permanently deletes PostgreSQL data.
 
-1. Create and activate a virtual environment:
+## API Documentation
 
-```bash
-python -m venv .venv
+Once the application is running:
 
-# Linux / macOS
-source .venv/bin/activate
-
-# Windows
-.venv\Scripts\activate
-```
-
-2. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-3. Configure `.env` using `.env.example`.
-
-For local development, replace the database hostname `db` with `localhost` in `DATABASE_URL`.
-
-Make sure the PostgreSQL database exists.
-
-4. Apply database migrations:
-
-```bash
-alembic upgrade head
-```
-
-5. Start the development server:
-
-```bash
-uvicorn app.api.api:app --reload
-```
-
-Swagger UI: http://127.0.0.1:8000/docs
+| Resource | URL |
+|---|---|
+| API | http://localhost:8080 |
+| Swagger UI | http://localhost:8080/docs |
+| OpenAPI Schema | http://localhost:8080/openapi.json |
 
 ## Authentication
 
-Authentication uses JWT Bearer tokens.
+The API uses JWT Bearer authentication.
 
 ### Register
 
 `POST /users/register`
-
-Request body:
 
 ```json
 {
@@ -162,7 +152,7 @@ Response:
 
 Access tokens expire after 2 hours.
 
-For protected endpoints, include the following header:
+For protected endpoints, provide the token:
 
 ```http
 Authorization: Bearer <access_token>
@@ -175,8 +165,8 @@ Authorization: Bearer <access_token>
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | POST | `/users/register` | Register a user | Public |
-| POST | `/users/auth` | Authenticate and obtain a JWT | Public |
-| GET | `/users/auth_check` | Verify the current user | Auth |
+| POST | `/users/auth` | Authenticate and obtain JWT | Public |
+| GET | `/users/auth_check` | Verify current user | Auth |
 
 ### Products
 
@@ -184,7 +174,7 @@ Authorization: Bearer <access_token>
 |---|---|---|---|
 | POST | `/products` | Create a product | Admin |
 | GET | `/products/page/{page_number}` | Get products (10 per page) | Public |
-| GET | `/products/{product_id}` | Get a product by ID | Public |
+| GET | `/products/{product_id}` | Get product by ID | Public |
 | PATCH | `/products/{product_id}` | Update a product | Admin |
 | DELETE | `/products/{product_id}` | Archive a product | Admin |
 | PATCH | `/products/{product_id}/unarchive` | Restore an archived product | Admin |
@@ -195,7 +185,7 @@ Authorization: Bearer <access_token>
 |---|---|---|---|
 | POST | `/carts/my/items` | Add a product to the cart | Auth |
 | GET | `/carts/my/items` | Get cart items | Auth |
-| GET | `/carts/my/cart` | Get the current cart | Auth |
+| GET | `/carts/my/cart` | Get current cart | Auth |
 | PATCH | `/carts/{cart_item_id}` | Update item quantity | Auth |
 | DELETE | `/carts/{cart_item_id}` | Remove an item | Auth |
 
@@ -205,10 +195,12 @@ Authorization: Bearer <access_token>
 |---|---|---|---|
 | POST | `/orders` | Create an order from the cart | Auth |
 | GET | `/orders/` | Get all user orders | Auth |
-| GET | `/orders/{order_id}` | Get an order by ID | Auth |
+| GET | `/orders/{order_id}` | Get order by ID | Auth |
 | GET | `/orders/my/{order_id}/detail` | Get order details with items | Auth |
 | POST | `/orders/{order_id}/pay` | Pay for an order | Auth |
 | POST | `/orders/{order_id}/cancel` | Cancel an order | Auth |
+
+`Public` — no authentication required.
 
 `Auth` — requires a valid JWT Bearer token.
 
@@ -216,9 +208,15 @@ Authorization: Bearer <access_token>
 
 ## User Roles
 
-Newly registered users receive the `user` role by default.
+New users receive the `user` role by default.
 
-To grant administrative permissions, update the user's role directly in PostgreSQL:
+To grant administrative permissions, connect to PostgreSQL:
+
+```bash
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Execute:
 
 ```sql
 UPDATE users
@@ -228,35 +226,31 @@ WHERE username = 'alice';
 
 Administrators can create, update, archive, and restore products.
 
-## Database
+## Database Migrations
 
-PostgreSQL is used as the primary database.
+Database schema changes are managed through Alembic.
 
-Database schema changes are managed through Alembic migrations.
+Migrations are applied automatically when the API container starts.
 
-Apply migrations:
-
-```bash
-alembic upgrade head
-```
-
-Create a new migration:
+To apply migrations manually:
 
 ```bash
-alembic revision --autogenerate -m "migration_description"
+docker compose exec api alembic upgrade head
 ```
 
 ## Testing
 
 Tests are implemented using Pytest and pytest-asyncio.
 
-Configure `DATABASE_TEST_URL` to point to a separate test database before running:
+Run tests inside the API container:
 
 ```bash
-pytest
+docker compose exec api pytest
 ```
 
-**Important:** Tests create and drop database tables. Do not use your development or production database for testing.
+Configure `DATABASE_TEST_URL` to point to a dedicated test database before running tests.
+
+**Important:** Tests create and drop database tables. Never use a production or development database for testing.
 
 ## Project Structure
 
@@ -273,8 +267,7 @@ order-management-api/
 │   │   ├── carts/        # Shopping carts
 │   │   ├── cart_items/   # Cart items
 │   │   └── orders/       # Order management
-│   ├── security/         # JWT and password hashing
-│   └── api/              # API configuration
+│   └── security/         # JWT and password hashing
 ├── tests/                # Automated tests
 ├── .env.example          # Environment variables template
 ├── Dockerfile
@@ -284,7 +277,3 @@ order-management-api/
 ├── requirements.txt
 └── README.md
 ```
-
-## License
-
-No license specified.
