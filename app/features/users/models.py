@@ -4,10 +4,11 @@ ROOT_PATH = Path(__file__).parent.resolve().parents[2]
 
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, func
+from sqlalchemy import CheckConstraint, DateTime, func, text, Enum
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+from app.enums import UserRole
 
 
 class User(Base):
@@ -21,16 +22,18 @@ class User(Base):
 
     password_hash: Mapped[str] = mapped_column(nullable=False)
 
-    role: Mapped[str] = mapped_column(nullable=False, default="user")
+    role: Mapped[UserRole] = mapped_column(
+        Enum(
+            UserRole,
+            name="userrole",
+            values_callable=lambda obj: [e.value for e in obj],
+            validate_strings=True,
+        ),
+        default=UserRole.USER,
+        server_default=text("'user'"),
+    )
     
     created_at: Mapped[datetime] = mapped_column(
             DateTime(timezone=True),
             server_default=func.now(),
         )
-
-    __table_args__ = (
-        CheckConstraint(
-            "role IN ('user', 'admin')",
-            name="check_valid_user_roles",
-        ),
-    )

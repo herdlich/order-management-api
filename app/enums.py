@@ -14,6 +14,13 @@ def validate_status_transition(
         raise InvalidStatusTransitionError
 
 
+class UserRole(str, Enum):
+    USER = "user"
+    ADMIN = "admin"
+    ORDER_MANAGER = "order_manager"
+    PRODUCT_MANAGER = "product_manager"
+
+
 class ProductStatus(str, Enum):
     IN_STOCK = "in_stock"
     OUT_OF_STOCK = "out_of_stock"
