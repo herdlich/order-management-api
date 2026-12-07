@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.enums import ProductStatus
+from app.enums import ProductStatus, UserRole
 from app.exceptions.base import (
     NoPermissionError,
     ProductAlreadyArchivedError,
@@ -13,6 +13,8 @@ from app.features.products.repository import ProductDatabase
 from app.features.products.schemas import ProductCreate, ProductUpdate
 from app.features.users.repository import UserDatabase
 from app.features.products.schemas import ProductFilters
+from app.core.permissions import ROLE_PERMISSIONS, Permission
+from app.features.users.models import User
 
 PAGE_SIZE = 10
 
@@ -23,8 +25,10 @@ class ProductService:
         self.product_repository = product_repository
         self.user_repository = user_repository
 
-    async def create_product(self, product_model: ProductCreate, user_id: int):
-        if not await self.user_repository.check_is_admin(self.session, user_id):
+    async def create_product(self, product_model: ProductCreate, current_user: User):
+        permission = Permission.CREATE_PRODUCT
+
+        if permission not in ROLE_PERMISSIONS.get(current_user.role, set()):
             raise NoPermissionError
 
         product_model_to_db = Product(
@@ -59,8 +63,10 @@ class ProductService:
 
         return product
 
-    async def update_product(self, product_id: int, data: ProductUpdate, user_id: int):
-        if not await self.user_repository.check_is_admin(self.session, user_id):
+    async def update_product(self, product_id: int, data: ProductUpdate, current_user: User):
+        permission = Permission.UPDATE_PRODUCT
+
+        if permission not in ROLE_PERMISSIONS.get(current_user.role, set()):
             raise NoPermissionError
 
         product = await self.product_repository.get_product_by_id(self.session, product_id)
@@ -73,7 +79,9 @@ class ProductService:
         return await self.product_repository.update_product_in_database(self.session, product)
 
     async def archive_product(self, user_id: int, product_id: int):
-        if not await self.user_repository.check_is_admin(self.session, user_id):
+        permission = Permission.UPDATE_PRODUCT
+
+        if permission not in ROLE_PERMISSIONS.get(current_user.role, set()):
             raise NoPermissionError
 
         product = await self.product_repository.get_product_by_id(self.session, product_id)
@@ -86,7 +94,9 @@ class ProductService:
         await self.session.commit()
 
     async def unarchive_product(self, user_id: int, product_id: int) -> None:
-        if not await self.user_repository.check_is_admin(self.session, user_id):
+        permission = Permission.UPDATE_PRODUCT
+
+        if permission not in ROLE_PERMISSIONS.get(current_user.role, set()):
             raise NoPermissionError
 
         product = await self.product_repository.get_product_by_id(self.session, product_id)

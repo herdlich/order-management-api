@@ -66,8 +66,6 @@ class ProductDatabase:
         if filters.max_price is not None:
             stmt = stmt.where(Product.product_cost <= filters.max_price, Product.status != ProductStatus.ARCHIVED)
 
-        count = await session.scalar(select(Product).where(stmt.whereclause).count())
-
         sorting = {
             "id": Product.product_id.asc(),
             "price_asc": Product.product_cost.asc(),

@@ -18,7 +18,7 @@ class UserRole(str, Enum):
     USER = "user"
     ADMIN = "admin"
     ORDER_MANAGER = "order_manager"
-    PRODUCT_MANAGER = "product_manager"
+    PRODUCT_MANAGER = "product_manager"    
 
 
 class ProductStatus(str, Enum):

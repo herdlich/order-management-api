@@ -23,7 +23,7 @@ router = APIRouter(prefix="/products", tags=["Products"])
 async def create_product_endpoint(data: ProductCreate, service: Annotated[ProductService, Depends(get_product_service)],
                                   current_user: CurrentUser):
     try:
-        return await service.create_product(data, current_user.user_id)
+        return await service.create_product(data, current_user)
 
     except ProductAlreadyExistsError:
         raise HTTPException(
@@ -88,7 +88,7 @@ async def update_product_endpoint(
         current_user: CurrentUser,
 ):
     try:
-        return await service.update_product(product_id, data, current_user.user_id)
+        return await service.update_product(product_id, data, current_user)
 
     except ProductNotFoundError:
         raise HTTPException(
