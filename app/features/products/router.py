@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.api.dependencies import CurrentUser, get_product_service
 from app.exceptions.base import (
@@ -13,7 +13,12 @@ from app.exceptions.base import (
     ProductNotInArchiveError,
     UnknownProductCreateError,
 )
-from app.features.products.schemas import ProductCreate, ProductResponse, ProductUpdate, ProductFilters
+from app.features.products.schemas import (
+    ProductCreate,
+    ProductFilters,
+    ProductResponse,
+    ProductUpdate,
+)
 from app.features.products.services import ProductService
 
 router = APIRouter(prefix="/products", tags=["Products"])

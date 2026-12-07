@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.enums import ProductStatus, UserRole
+from app.core.permissions import ROLE_PERMISSIONS, Permission
+from app.enums import ProductStatus
 from app.exceptions.base import (
     NoPermissionError,
     ProductAlreadyArchivedError,
@@ -10,11 +11,9 @@ from app.exceptions.base import (
 )
 from app.features.products.models import Product
 from app.features.products.repository import ProductDatabase
-from app.features.products.schemas import ProductCreate, ProductUpdate
-from app.features.users.repository import UserDatabase
-from app.features.products.schemas import ProductFilters
-from app.core.permissions import ROLE_PERMISSIONS, Permission
+from app.features.products.schemas import ProductCreate, ProductFilters, ProductUpdate
 from app.features.users.models import User
+from app.features.users.repository import UserDatabase
 
 PAGE_SIZE = 10
 
