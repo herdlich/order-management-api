@@ -7,6 +7,7 @@ class Permission(str, Enum):
     CREATE_PRODUCT = "create_product"
     UPDATE_PRODUCT = "update_product"
 
+    CREATE_ORDER = "create_order"
     VIEW_ORDERS = "view_orders"
     CHANGE_ORDER_STATUS = "change_order_status"
 
@@ -18,7 +19,8 @@ ROLE_PERMISSIONS = {
     },
     UserRole.ORDER_MANAGER: {
         Permission.VIEW_ORDERS,
-        Permission.CHANGE_ORDER_STATUS
+        Permission.CHANGE_ORDER_STATUS,
+        Permission.CREATE_ORDER
     },
     UserRole.ADMIN: set(Permission),
 }

@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.exceptions.base import (
     EmailAlreadyExistsError,
     InvalidCredentialsError,
+    NotFoundError,
     UnauthorizedError,
     UsernameAlreadyExistsError,
 )
@@ -65,3 +66,17 @@ class UserDatabase:
         user = await session.scalar(stmt)
 
         return user.role == "admin"
+
+    @staticmethod
+    async def set_role_to_db(session, user_id: int, role: str) -> None:
+        stmt = select(User).where(User.user_id == user_id)
+        user = await session.scalar(stmt)
+
+        if user is None:
+            raise NotFoundError("Non existent user ID")
+
+        user.role = role
+
+        await session.flush()
+
+        return user

@@ -10,6 +10,7 @@ from app.features.carts.repository import CartDatabase
 from app.features.orders.models import Order, OrderItem
 from app.features.orders.repository import OrderDatabase
 from app.features.products.repository import ProductDatabase
+from app.features.users.models import User
 
 ALLOWED_TRANSITIONS = {
     OrderStatus.PENDING: {
@@ -34,10 +35,10 @@ class OrderService:
         self.cart_item_repository = cart_item_repository
         self.product_repository = product_repository
 
-    async def create_order(self, user_id):
+    async def create_order(self, current_user: User):
         try:
             # order create
-            user_cart = await self.cart_repository.get_cart_by_user_id(self.session, user_id)
+            user_cart = await self.cart_repository.get_cart_by_user_id(self.session, current_user.user_id)
 
             if user_cart is None:
                 raise CartIsEmptyError
@@ -55,7 +56,7 @@ class OrderService:
                 raise CartIsEmptyError
 
             order_data_to_db = Order(
-                user_id=user_id,
+                user_id=current_user.user_id,
                 total_amount=total_amount
             )
 

@@ -40,6 +40,7 @@ class ProductAlreadyExistsError(AlreadyExistsError):
     pass
 
 
+# Others
 class CartIsEmptyError(AlreadyExistsError):
     pass
 

@@ -1,6 +1,10 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.exceptions.base import UnauthorizedError, UnknownUserCreateError
+from app.exceptions.base import (
+    NoPermissionError,
+    UnauthorizedError,
+    UnknownUserCreateError,
+)
 from app.features.carts.repository import CartDatabase
 from app.features.users.models import User
 from app.features.users.repository import UserDatabase
@@ -57,3 +61,17 @@ class UserService:
             raise UnauthorizedError
 
         return user
+
+    async def set_role(self, current_user: User, user_id: int, role: str) -> None:
+        try:
+            if not await self.user_repository.check_is_admin(self.session, current_user.user_id):
+                raise NoPermissionError
+
+            updated_user = await self.user_repository.set_role_to_db(self.session, user_id, role)
+
+            await self.session.commit()
+
+            return updated_user
+
+        except Exception:
+            raise

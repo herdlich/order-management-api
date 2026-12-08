@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr
 
@@ -31,3 +32,15 @@ class TokenResponse(SchemaBase):
 
 class TempUserGet(BaseModel):
     token: str
+
+
+class AdminSetRole(BaseModel):
+    user_id: int
+    role: Literal["user", "admin", "order_manager", "product_manager"]
+
+
+class SetRoleResponse(SchemaBase):
+    user_id: int
+    username: str
+    email: str
+    role: str

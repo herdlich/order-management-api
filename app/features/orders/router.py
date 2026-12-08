@@ -20,7 +20,7 @@ router = APIRouter(prefix="/orders", tags=["Orders"])
 async def create_order_endpoint(service: Annotated[OrderService, Depends(get_order_service)],
                                 current_user: CurrentUser) -> OrderResponse:
     try:
-        return await service.create_order(current_user.user_id)
+        return await service.create_order(current_user)
 
     except CartIsEmptyError:
         raise HTTPException(
