@@ -18,7 +18,7 @@ router = APIRouter(prefix="/orders", tags=["Orders"])
 
 @router.post("", response_model=OrderResponse, summary="Create Order")
 async def create_order_endpoint(service: Annotated[OrderService, Depends(get_order_service)],
-                                current_user: CurrentUser) -> OrderResponse:
+                                current_user: Annotated[CurrentUser, Depends(CurrentUser)]) -> OrderResponse:
     try:
         return await service.create_order(current_user)
 
@@ -45,7 +45,7 @@ async def create_order_endpoint(service: Annotated[OrderService, Depends(get_ord
 async def get_order_endpoint(
         order_id: int,
         service: Annotated[OrderService, Depends(get_order_service)],
-        current_user: CurrentUser,
+        current_user: Annotated[CurrentUser, Depends(CurrentUser)],
 ):
     try:
         return await service.get_order(current_user.user_id, order_id)
@@ -60,7 +60,7 @@ async def get_order_endpoint(
 @router.get("/", response_model=list[OrderResponse], summary="Get Orders")
 async def get_all_orders_endpoint(
         service: Annotated[OrderService, Depends(get_order_service)],
-        current_user: CurrentUser,
+        current_user: Annotated[CurrentUser, Depends(CurrentUser)]
 ):
     return await service.get_all_orders(current_user.user_id)
 
@@ -69,7 +69,7 @@ async def get_all_orders_endpoint(
 async def get_detail_order_endpoint(
         order_id: int,
         service: Annotated[OrderService, Depends(get_order_service)],
-        current_user: CurrentUser,
+        current_user: Annotated[CurrentUser, Depends(CurrentUser)]
 ):
     try:
         return await service.get_detail_order(current_user.user_id, order_id)
@@ -85,7 +85,7 @@ async def get_detail_order_endpoint(
 async def cancel_order_endpoint(
         order_id: int,
         service: Annotated[OrderService, Depends(get_order_service)],
-        current_user: CurrentUser,
+        current_user: Annotated[CurrentUser, Depends(CurrentUser)],
 ):
     try:
         return await service.cancel_order(current_user.user_id, order_id)
@@ -107,7 +107,7 @@ async def cancel_order_endpoint(
 async def pay_order_endpoint(
         order_id: int,
         service: Annotated[OrderService, Depends(get_order_service)],
-        current_user: CurrentUser,
+        current_user: Annotated[CurrentUser, Depends(CurrentUser)]
 ):
     try:
         return await service.pay_order(current_user.user_id, order_id)

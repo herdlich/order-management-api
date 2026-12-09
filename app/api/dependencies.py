@@ -4,6 +4,7 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_session
+from app.enums import UserRole
 from app.features.cart_items.repository import CartItemDatabase
 from app.features.cart_items.services import CartItemService
 from app.features.carts.repository import CartDatabase
@@ -32,6 +33,19 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_roles(*roles: UserRole):
+    async def check_role(
+        current_user: CurrentUser,
+    ):
+        if current_user.role not in roles:
+            raise PermissionError("Access denied")
+
+        return current_user
+
+    return check_role
+
 
 
 async def get_user_service(session: Annotated[AsyncSession, Depends(get_session)],
