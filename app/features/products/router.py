@@ -111,7 +111,7 @@ async def archive_product_endpoint(
         current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.PRODUCT_MANAGER))
 ):
     try:
-        await service.archive_product(current_user.user_id, product_id)
+        await service.archive_product(current_user, product_id)
 
         return
 
@@ -135,7 +135,7 @@ async def unarchive_product_endpoint(
         current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.PRODUCT_MANAGER))
 ):
     try:
-        return await service.unarchive_product(current_user.user_id, product_id)
+        return await service.unarchive_product(current_user, product_id)
 
     except ProductNotFoundError:
         raise HTTPException(

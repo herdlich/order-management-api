@@ -6,7 +6,7 @@ from app.enums import ProductStatus
 from app.exceptions.base import ProductNotFoundError
 from app.features.products.models import Product
 from app.features.products.repository import ProductDatabase
-from app.features.products.schemas import ProductCreate, ProductUpdate
+from app.features.products.schemas import ProductCreate, ProductFilters, ProductUpdate
 from app.features.products.services import ProductService
 from app.features.users.repository import UserDatabase
 
@@ -21,7 +21,7 @@ async def create_test_products(db_session, product_service, test_admin):
     ]
 
     for product in products:
-        await product_service.create_product(product, test_admin.user_id)
+        await product_service.create_product(product, test_admin)
 
 
 async def test_happy_product_create_service(db_session, test_admin):
@@ -36,7 +36,7 @@ async def test_happy_product_create_service(db_session, test_admin):
         UserDatabase(),
     )
 
-    product = await product_service.create_product(product_to_create, test_admin.user_id)
+    product = await product_service.create_product(product_to_create, test_admin)
 
     assert product.product_name == "Test product"
     assert product.product_cost == Decimal("199.99")
@@ -53,12 +53,12 @@ async def test_happy_product_list_service(db_session, test_admin):
 
     await create_test_products(db_session, product_service, test_admin)
 
-    products_1 = await product_service.list_products(page_number=1)
+    products_1 = (await product_service.list_products(ProductFilters(page=1))).all()
 
     assert isinstance(products_1, list)
     assert len(products_1) == 10
 
-    products_2 = await product_service.list_products(page_number=2)
+    products_2 = (await product_service.list_products(ProductFilters(page=2))).all()
 
     assert isinstance(products_2, list)
     assert len(products_2) == 5
@@ -99,7 +99,7 @@ async def test_happy_product_update_service(db_session, test_admin):
     updated_product = await product_service.update_product(
         product_id=1,
         data=product_update_data,
-        user_id=test_admin.user_id,
+        current_user=test_admin,
     )
 
     assert updated_product.product_name == "Updated product name"
@@ -119,7 +119,7 @@ async def test_happy_product_archive_service(db_session, test_admin):
 
     archived_product = await product_service.archive_product(
         product_id=1,
-        user_id=test_admin.user_id,
+        current_user=test_admin,
     )
 
     with pytest.raises(ProductNotFoundError):
@@ -141,7 +141,7 @@ async def test_product_unarchive_service(db_session, test_admin):
 
     await product_service.archive_product(
         product_id=1,
-        user_id=test_admin.user_id,
+        current_user=test_admin,
     )
 
     archived_product = await db_session.get(Product, 1)
@@ -150,7 +150,7 @@ async def test_product_unarchive_service(db_session, test_admin):
 
     unarchived_product = await product_service.unarchive_product(
         product_id=1,
-        user_id=test_admin.user_id,
+        current_user=test_admin,
     )
 
     actual_product = await db_session.get(Product, 1)

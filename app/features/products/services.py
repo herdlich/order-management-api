@@ -77,7 +77,7 @@ class ProductService:
 
         return await self.product_repository.update_product_in_database(self.session, product)
 
-    async def archive_product(self, user_id: int, product_id: int):
+    async def archive_product(self, current_user: User, product_id: int):
         permission = Permission.UPDATE_PRODUCT
 
         if permission not in ROLE_PERMISSIONS.get(current_user.role, set()):
@@ -92,7 +92,7 @@ class ProductService:
 
         await self.session.commit()
 
-    async def unarchive_product(self, user_id: int, product_id: int) -> None:
+    async def unarchive_product(self, current_user: User, product_id: int) -> None:
         permission = Permission.UPDATE_PRODUCT
 
         if permission not in ROLE_PERMISSIONS.get(current_user.role, set()):
