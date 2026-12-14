@@ -5,7 +5,7 @@ ROOT_PATH = Path(__file__).parent.resolve().parents[2]
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, func, text
+from sqlalchemy import CheckConstraint, DateTime, Enum, func, text, Index
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from app.db.base import Base
@@ -31,7 +31,13 @@ class Product(Base):
         CheckConstraint(
             "status IN ('IN_STOCK', 'OUT_OF_STOCK', 'ARCHIVED')",
             name="check_valid_product_status",
-        )
+        ),
+        Index(
+            "ix_products_active_cost_id",
+            "product_cost",
+            "product_id",
+            postgresql_where=text("status != 'ARCHIVED'")
+        ),
     )
 
     product_id: Mapped[int] = mapped_column(primary_key=True)

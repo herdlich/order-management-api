@@ -55,16 +55,16 @@ class ProductDatabase:
             print("page_size must be greater than 0")  # temporary replacement for logs
             raise PageSizeMustBeGreaterThanZeroError
 
-        stmt = select(Product)
+        stmt = select(Product).where(Product.status != ProductStatus.ARCHIVED)
 
         if filters.search is not None:
             stmt = stmt.where(Product.product_name.ilike(f"%{filters.search}%"))
 
         if filters.min_price is not None:
-            stmt = stmt.where(Product.product_cost >= filters.min_price, Product.status != ProductStatus.ARCHIVED)
+            stmt = stmt.where(Product.product_cost >= filters.min_price)
 
         if filters.max_price is not None:
-            stmt = stmt.where(Product.product_cost <= filters.max_price, Product.status != ProductStatus.ARCHIVED)
+            stmt = stmt.where(Product.product_cost <= filters.max_price)
 
         sorting = {
             "id": Product.product_id.asc(),
