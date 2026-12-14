@@ -10,7 +10,12 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError('!!! No found "DATABASE_URL" in .env file !!!')
 
-engine = create_async_engine(DATABASE_URL, echo=True)
+engine = create_async_engine(
+        DATABASE_URL, 
+        echo=True,
+        pool_size=20,
+        max_overflow=30,
+    )
 SessionFactory = async_sessionmaker(bind=engine, expire_on_commit=False)
 
 
